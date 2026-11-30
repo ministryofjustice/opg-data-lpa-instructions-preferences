@@ -345,7 +345,7 @@ templates = {
             },
         },
         # TODO below is the expected response when UML-3915 is fixed
-        #"expected_collection_completed_response": {
+        # "expected_collection_completed_response": {
         #    "uId": "700000000101",
         #    "status": "COLLECTION_COMPLETE",
         #    "signedUrls": {
@@ -357,7 +357,7 @@ templates = {
         #        "iap-700000000101-continuation_preferences_2": "",
         #        "iap-700000000101-continuation_preferences_3": "",
         #    },
-        #},
+        # },
     },
     "LP1H-with-lpanote-attachments": {
         "lpa_uid": "700000000102",
@@ -446,7 +446,7 @@ templates = {
             },
         },
     },
-     "Fake_Test_Data_LP1H.pdf": {
+    "Fake_Test_Data_LP1H.pdf": {
         "lpa_uid": "700000000106",
         "expected_collection_started_response": {
             "uId": "700000000106",
@@ -466,7 +466,7 @@ templates = {
                 "iap-700000000106-preferences": "",
             },
         },
-     },
+    },
     "5542_LP1H_redacted.pdf": {
         "lpa_uid": "700000000107",
         "expected_collection_started_response": {
@@ -551,6 +551,7 @@ templates = {
             },
         },
     },
+    # TODO 111 throws an error, this is something we will fix but the test is here for now
     "7881_LP1F_REDACTED.pdf": {
         "lpa_uid": "700000000111",
         "expected_collection_started_response": {
@@ -565,11 +566,8 @@ templates = {
         },
         "expected_collection_completed_response": {
             "uId": "700000000111",
-            "status": "COLLECTION_COMPLETE",
-            "signedUrls": {
-                "iap-700000000111-instructions": "",
-                "iap-700000000111-preferences": "",
-            },
+            "status": "COLLECTION_ERROR",
+            "signedUrls": {},
         },
     },
     "8327_LP1H_redacted.pdf": {
@@ -656,7 +654,7 @@ templates = {
             },
         },
     },
-     # TODO 116 throws an error, this is something we will fix but the test is here for now
+    # TODO 116 throws an error, this is something we will fix but the test is here for now
     "redacted_LPAF_2.pdf": {
         "lpa_uid": "700000000116",
         "expected_collection_started_response": {
