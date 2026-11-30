@@ -25,5 +25,6 @@ test: setup
 	docker compose up unit-tests-processor
 
 integration-test: up
+	docker compose up -d --wait localstack-request-handler localstack-processor
 	docker compose up integration-test --remove-orphans
 
