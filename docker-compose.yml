@@ -100,7 +100,10 @@ services:
     ports:
       - "4566:4566"
     healthcheck:
-      test: ["CMD", "curl", "http://localhost:4566/_localstack/health?reload"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/init/ready | jq -e '.completed == true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   localstack-processor:
     image: localstack-processor:latest
@@ -115,7 +118,10 @@ services:
     ports:
       - "4567:4566"
     healthcheck:
-      test: ["CMD", "curl", "http://localhost:4566/_localstack/health?reload"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:4566/_localstack/init/ready | jq -e '.completed == true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
 
   mock-sirius-web:
     build:
