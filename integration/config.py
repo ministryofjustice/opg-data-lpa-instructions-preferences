@@ -551,7 +551,7 @@ templates = {
             },
         },
     },
-    # TODO 111 throws an error, this is something we will fix but the test is here for now
+    # TODO 111 throws a "too dark to be readable" error, this is something we will fix but the test is here for now
     "7881_LP1F_REDACTED.pdf": {
         "lpa_uid": "700000000111",
         "expected_collection_started_response": {
