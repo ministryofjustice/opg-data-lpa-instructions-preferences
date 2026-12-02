@@ -654,7 +654,6 @@ templates = {
             },
         },
     },
-    # TODO 116 throws an error, this is something we will fix but the test is here for now
     "redacted_LPAF_2.pdf": {
         "lpa_uid": "700000000116",
         "expected_collection_started_response": {
@@ -669,8 +668,11 @@ templates = {
         },
         "expected_collection_completed_response": {
             "uId": "700000000116",
-            "status": "COLLECTION_ERROR",
-            "signedUrls": {},
+            "status": "COLLECTION_COMPLETE",
+            "signedUrls": {
+                "iap-700000000116-instructions": "",
+                "iap-700000000116-preferences": "",
+            },
         },
     },
 }
