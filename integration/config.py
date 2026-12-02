@@ -345,7 +345,7 @@ templates = {
             },
         },
         # TODO below is the expected response when UML-3915 is fixed
-        #"expected_collection_completed_response": {
+        # "expected_collection_completed_response": {
         #    "uId": "700000000101",
         #    "status": "COLLECTION_COMPLETE",
         #    "signedUrls": {
@@ -357,7 +357,7 @@ templates = {
         #        "iap-700000000101-continuation_preferences_2": "",
         #        "iap-700000000101-continuation_preferences_3": "",
         #    },
-        #},
+        # },
     },
     "LP1H-with-lpanote-attachments": {
         "lpa_uid": "700000000102",
@@ -446,7 +446,7 @@ templates = {
             },
         },
     },
-     "Fake_Test_Data_LP1H.pdf": {
+    "Fake_Test_Data_LP1H.pdf": {
         "lpa_uid": "700000000106",
         "expected_collection_started_response": {
             "uId": "700000000106",
@@ -466,27 +466,27 @@ templates = {
                 "iap-700000000106-preferences": "",
             },
         },
-     },
+    },
     "LPC-perspective-ocr-recovery": {
-        "lpa_uid": "700000000110",
+        "lpa_uid": "700000000117",
         "expected_collection_started_response": {
-            "uId": "700000000110",
+            "uId": "700000000117",
             "status": "COLLECTION_NOT_STARTED",
             "signedUrls": {},
         },
         "expected_collection_in_progress_response": {
-            "uId": "700000000110",
+            "uId": "700000000117",
             "status": "COLLECTION_IN_PROGRESS",
             "signedUrls": {},
         },
         "expected_collection_completed_response": {
-            "uId": "700000000110",
+            "uId": "700000000117",
             "status": "COLLECTION_COMPLETE",
             "signedUrls": {
-                "iap-700000000110-instructions": "",
-                "iap-700000000110-preferences": "",
-                "iap-700000000110-continuation_instructions_1": "",
-                "iap-700000000110-continuation_instructions_2": "",
+                "iap-700000000117-instructions": "",
+                "iap-700000000117-preferences": "",
+                "iap-700000000117-continuation_instructions_1": "",
+                "iap-700000000117-continuation_instructions_2": "",
             },
         },
     },
