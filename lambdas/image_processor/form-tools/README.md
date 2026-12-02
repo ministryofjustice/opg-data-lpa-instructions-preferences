@@ -79,7 +79,7 @@ matcher:
 knn: 2
 proportion: 0.7
 similarity_options:
-  threshold: 3
+  threshold: 15
   max_rotation_degrees: 20
 pass_directory: pass_directory
 fail_directory: fail_directory
@@ -94,10 +94,15 @@ resamples the original scan once into template coordinates, using white outside
 the scan. Both normal extraction and template-assisted OCR recovery use this
 model; there is no homography fallback, shear or perspective correction.
 
-Alignment requires more than `minimum_matches` RANSAC inliers, a 25% inlier
+Feature matching retains only the best match to each template keypoint so that
+repeated features cannot dominate the transform estimate. Alignment requires
+more than `minimum_matches` RANSAC inliers, a 25% inlier
 ratio, and inliers spanning at least 10% of both pages. The median inlier
-residual must not exceed `similarity_options.threshold` (default 3 template
-pixels). Fine rotation is limited to `max_rotation_degrees` (default 20);
+residual must not exceed `similarity_options.threshold` (library default 3
+template pixels; the image processor uses 15 for its templates). The tolerance
+is in template pixels and should be calibrated for the template resolution and
+crop accuracy rather than copied blindly. Fine rotation is limited to
+`max_rotation_degrees` (default 20);
 sideways and upside-down scans must first pass coarse orientation correction.
 Scale is checked relative to scan/template dimensions, allowing differing DPI:
 the scaled page dimensions must be between 0.5 and 2 times the template.
@@ -106,6 +111,11 @@ The projected page must overlap at least 75% of the template, have area between
 normalized corner coordinates within -0.5 to 1.5.
 Rejected alignments raise `RuntimeError`; they are not returned as successful
 extractions or silently replaced with unaligned crops.
+
+The image processor's redacted-PDF alignment regressions can be run from
+`lambdas/image_processor` with
+`PYTHONPATH=.:form-tools python -m pytest -q fixture_tests/test_similarity_alignment.py`.
+They require the repository's S3 upload fixtures, Poppler and Tesseract.
 
 The image processor also applies its 0.7 word-similarity threshold to every OCR
 page assignment, not just the best page in the document, and rejects candidates

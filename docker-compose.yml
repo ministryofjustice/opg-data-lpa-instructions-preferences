@@ -84,6 +84,32 @@ services:
     command:
       - /function/run-tests.sh
 
+  extraction-tests:
+    profiles:
+      - test
+    image: iap-extraction-tests:latest
+    build:
+      context: lambdas/image_processor
+      target: development
+    network_mode: none
+    working_dir: /workspace/lambdas/image_processor
+    volumes:
+      - ./lambdas/image_processor:/workspace/lambdas/image_processor:ro
+      - ./local-services/localstack-request-handler/s3-uploads:/workspace/local-services/localstack-request-handler/s3-uploads:ro
+    environment:
+      PYTHONPATH: ".:form-tools:/function"
+      AWS_XRAY_SDK_ENABLED: "false"
+      AWS_EC2_METADATA_DISABLED: "true"
+    entrypoint:
+      - python
+      - -m
+      - pytest
+      - -v
+      - -p
+      - no:cacheprovider
+      - local_tests/test_extraction.py
+    command: []
+
   localstack-request-handler:
     image: localstack-request-handler:latest
     build:

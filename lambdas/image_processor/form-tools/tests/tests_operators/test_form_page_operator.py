@@ -202,6 +202,31 @@ def alignment_operator():
     )
 
 
+@pytest.mark.parametrize("knn", [None, 2])
+def test_feature_matches_use_best_match_for_each_template_keypoint(
+    alignment_operator, monkeypatch, knn
+):
+    class Matcher:
+        def match(self, *args):
+            return [
+                cv2.DMatch(0, 0, 0.4),
+                cv2.DMatch(1, 0, 0.1),
+                cv2.DMatch(2, 1, 0.2),
+            ]
+
+        def knnMatch(self, *args, **kwargs):
+            return [
+                [match, cv2.DMatch(match.queryIdx, 2, 1.0)]
+                for match in self.match()
+            ]
+
+    monkeypatch.setattr(type(alignment_operator), "matcher", property(lambda self: Matcher()))
+    alignment_operator.config.knn = knn
+    alignment_operator.config.proportion = 1.0
+    matches = alignment_operator._return_matches(np.ones((3, 2)), np.ones((3, 2)))
+    assert [(match.queryIdx, match.trainIdx) for match in matches] == [(1, 0), (2, 1)]
+
+
 @pytest.mark.parametrize(
     "matrix, mask, source_scale, target_scale, error",
     [

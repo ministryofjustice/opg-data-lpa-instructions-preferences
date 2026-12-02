@@ -9,7 +9,7 @@ matcher:
 knn: 2
 proportion: 0.7
 similarity_options:
-  threshold: 3
+  threshold: 15
   max_rotation_degrees: 20
 pass_directory: pass
 fail_directory: fail

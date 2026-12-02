@@ -262,7 +262,14 @@ class FormPageOperator(BaseModel):
             keep = int(len(matches) * p)
             good = matches[:keep]
 
-        return good
+        # Repeated scan features must not vote repeatedly for one template feature.
+        unique = []
+        template_indices = set()
+        for match in good:
+            if match.trainIdx not in template_indices:
+                unique.append(match)
+                template_indices.add(match.trainIdx)
+        return unique
 
     def _find_similarity(
         self,
