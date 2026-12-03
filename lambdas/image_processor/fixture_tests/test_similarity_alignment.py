@@ -16,6 +16,8 @@ import pytest
 import pytesseract
 from pdf2image import convert_from_bytes
 
+from app.utility.custom_logging import LogMessageDetails
+from app.utility.extraction_service import ExtractionService
 from form_tools.form_operators import FormOperator
 from form_tools.form_operators.preprocessors import convert_img_to_grayscale
 
@@ -67,6 +69,14 @@ def test_redacted_instruction_page_alignment(
         assert np.mean(preferences) > 127
     if filename == "7881_LP1F_REDACTED.pdf":
         assert np.mean(cv2.cvtColor(instructions, cv2.COLOR_BGR2GRAY)) <= 127
+        service = ExtractionService("extraction", "test", str(tmp_path), LogMessageDetails())
+        for offset, expected_dark in [(0, False), (-20, False), (-100, False), (-120, True)]:
+            variant = instructions if offset == 0 else cv2.GaussianBlur(
+                cv2.add(instructions, (offset, offset, offset, 0)), (3, 3), 0
+            )
+            path = tmp_path / f"darkness-{offset}.png"
+            assert cv2.imwrite(str(path), variant)
+            assert service.image_is_dark(str(path)) is expected_dark
 
 
 @pytest.mark.parametrize("angle,scale", [(5, 0.95), (-7, 1.05)])

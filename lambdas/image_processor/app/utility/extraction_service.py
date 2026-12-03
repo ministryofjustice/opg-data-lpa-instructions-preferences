@@ -1363,7 +1363,19 @@ class ExtractionService:
         return matching_meta_images_list
 
     def image_is_dark(self, image_path):
-        # check whether image is darker than a certain threshold. Used to throw out extracted images that are too dark to be readable
         image_file = imageio.v2.imread(image_path, mode="F")
-        threshold = 127
-        return np.mean(image_file) <= threshold
+        black_fraction = float(np.mean(image_file <= 32))
+        if black_fraction >= 0.60:
+            logger.warning(
+                f"Extracted image has {black_fraction:.1%} near-black pixels: {image_path}"
+            )
+            return True
+
+        mean_luminance = float(np.mean(image_file))
+        if mean_luminance <= 127:
+            logger.warning(
+                f"Extracted image is dark but below the near-black coverage limit "
+                f"(mean luminance {mean_luminance:.1f}, near-black pixels "
+                f"{black_fraction:.1%}): {image_path}"
+            )
+        return False

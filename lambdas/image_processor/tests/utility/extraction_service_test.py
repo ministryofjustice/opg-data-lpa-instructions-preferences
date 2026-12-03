@@ -2,6 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import cv2
+import numpy as np
 from app.utility.extraction_service import (
     ExtractionService,
     MatchingMetaToImages,
@@ -28,6 +29,32 @@ def extraction_service():
 def form_operator():
     extraction_folder_path = "extraction"
     return FormOperator.create_from_config(f"{extraction_folder_path}/opg-config.yaml")
+
+
+@pytest.mark.parametrize(
+    "black_count, black_value, expected",
+    [(0, 0, False), (59, 32, False), (60, 32, True), (100, 0, True), (100, 33, False)],
+)
+def test_image_is_dark_by_near_black_coverage(
+    extraction_service, tmp_path, black_count, black_value, expected
+):
+    image = np.full((10, 10), 255, dtype=np.uint8)
+    image.flat[:black_count] = black_value
+    path = tmp_path / "crop.png"
+    assert cv2.imwrite(str(path), image)
+    assert extraction_service.image_is_dark(str(path)) is expected
+
+
+def test_dark_but_not_black_image_logs_warning(extraction_service, tmp_path, caplog):
+    path = tmp_path / "grey.png"
+    assert cv2.imwrite(str(path), np.full((10, 10), 125, dtype=np.uint8))
+    assert extraction_service.image_is_dark(str(path)) is False
+    assert "dark but below the near-black coverage limit" in caplog.text
+
+
+def test_darkness_check_surfaces_unreadable_file(extraction_service, tmp_path):
+    with pytest.raises(FileNotFoundError):
+        extraction_service.image_is_dark(str(tmp_path / "missing.png"))
 
 
 class MockFormMeta:
