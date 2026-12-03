@@ -9,6 +9,11 @@ ENV UV_LINK_MODE=copy
 
 WORKDIR /app
 
+# Some dependencies (e.g. numpy) have no Python 3.15 wheel on this platform, so need a compiler
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential && \
+    rm -rf /var/lib/apt/lists/*
+
 # Bundle the dependencies into the Lambda task root via `uv pip install --target`.
 #
 # Omit any local packages (`--no-emit-workspace`)
