@@ -9,19 +9,19 @@ else ifeq ($(detected_OS),Linux)
 	shacmd=sha256sum
 endif
 
-setup:
+lambdas/.aws-lambda-rie/aws-lambda-rie:
 	mkdir -p ./lambdas/.aws-lambda-rie && \
     curl -Lo ./lambdas/.aws-lambda-rie/aws-lambda-rie https://github.com/aws/aws-lambda-runtime-interface-emulator/releases/download/v1.35/aws-lambda-rie-$(detected_ARCH)
 	echo "$(rie_sum)  ./lambdas/.aws-lambda-rie/aws-lambda-rie" | $(shacmd) --check
 	chmod +x ./lambdas/.aws-lambda-rie/aws-lambda-rie
 
-up: setup
+up: lambdas/.aws-lambda-rie/aws-lambda-rie
 	docker compose up --build --remove-orphans -d
 
 down:
 	docker compose down
 
-test: setup
+test: lambdas/.aws-lambda-rie/aws-lambda-rie
 	docker compose up unit-tests-processor
 
 integration-test: up

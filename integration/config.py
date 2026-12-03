@@ -551,7 +551,6 @@ templates = {
             },
         },
     },
-    # TODO 111 throws a "too dark to be readable" error, this is something we will fix but the test is here for now
     "7881_LP1F_REDACTED.pdf": {
         "lpa_uid": "700000000111",
         "expected_collection_started_response": {
@@ -566,8 +565,11 @@ templates = {
         },
         "expected_collection_completed_response": {
             "uId": "700000000111",
-            "status": "COLLECTION_ERROR",
-            "signedUrls": {},
+            "status": "COLLECTION_COMPLETE",
+            "signedUrls": {
+                "iap-700000000111-instructions": "",
+                "iap-700000000111-preferences": "",
+            },
         },
     },
     "8327_LP1H_redacted.pdf": {

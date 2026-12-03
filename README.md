@@ -128,6 +128,43 @@ They can be run in docker to save you having to set anything up. Simply run:
 make test
 ```
 
+### Run the extraction tests locally
+
+Run the real image processor extraction pipeline against local PDF and TIFF
+fixtures, without starting the application stack, LocalStack or mock Sirius:
+
+```commandline
+docker compose run --build --rm extraction-tests
+```
+
+These component tests cover LP1F and LP1H, large print, barcode and OCR matching,
+inline and separate continuation sheets, dark instructions and unrelated
+correspondence. They check the exact
+extracted fields and selected images, dimensions, darkness and known crop text.
+They use the checked-out application, form-tools, metadata and fixture files.
+The test container has networking disabled and needs no AWS credentials.
+The suite is separate from the existing unit and deployed integration tests;
+it is not currently run by CI.
+
+Select individual cases using pytest arguments:
+
+```commandline
+docker compose run --rm extraction-tests -k tiff
+docker compose run --rm extraction-tests -k "inline or large-print"
+```
+
+To retain crops and logs for inspection:
+
+```commandline
+mkdir -p tmp_images/extraction
+docker compose run --rm -v "$PWD/tmp_images/extraction:/artifacts" extraction-tests \
+  --basetemp=/artifacts/pytest --log-file=/artifacts/test.log
+```
+
+Pytest clears the specified `basetemp` directory before each run. Without this
+mount, intermediate files are removed with the container. Native execution
+instructions are in `lambdas/image_processor/local_tests/test_extraction.py`.
+
 ### Run the integration tests locally
 
 You can start up the full stack, then run integration tests

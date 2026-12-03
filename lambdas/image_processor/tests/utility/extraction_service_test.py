@@ -2,6 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 import cv2
+import numpy as np
 from app.utility.extraction_service import (
     ExtractionService,
     MatchingMetaToImages,
@@ -28,6 +29,32 @@ def extraction_service():
 def form_operator():
     extraction_folder_path = "extraction"
     return FormOperator.create_from_config(f"{extraction_folder_path}/opg-config.yaml")
+
+
+@pytest.mark.parametrize(
+    "black_count, black_value, expected",
+    [(0, 0, False), (59, 32, False), (60, 32, True), (100, 0, True), (100, 33, False)],
+)
+def test_image_is_dark_by_near_black_coverage(
+    extraction_service, tmp_path, black_count, black_value, expected
+):
+    image = np.full((10, 10), 255, dtype=np.uint8)
+    image.flat[:black_count] = black_value
+    path = tmp_path / "crop.png"
+    assert cv2.imwrite(str(path), image)
+    assert extraction_service.image_is_dark(str(path)) is expected
+
+
+def test_dark_but_not_black_image_logs_warning(extraction_service, tmp_path, caplog):
+    path = tmp_path / "grey.png"
+    assert cv2.imwrite(str(path), np.full((10, 10), 125, dtype=np.uint8))
+    assert extraction_service.image_is_dark(str(path)) is False
+    assert "dark but below the near-black coverage limit" in caplog.text
+
+
+def test_darkness_check_surfaces_unreadable_file(extraction_service, tmp_path):
+    with pytest.raises(FileNotFoundError):
+        extraction_service.image_is_dark(str(tmp_path / "missing.png"))
 
 
 class MockFormMeta:
@@ -487,8 +514,8 @@ def test_mixed_mode_page_identifier(
             "distance": 80,
             "scan_page_no": 1,
             "template_page_no": 1,
-            "form_image_as_string": "",
-            "meta_page_text": "",
+            "form_image_as_string": "matching text",
+            "meta_page_text": "matching text",
         },
     ]
     monkeypatch.setattr(
@@ -657,10 +684,14 @@ def test_get_matching_image_results(extraction_service, monkeypatch):
     meta_id_to_use = "meta_1"
     similarity_score = 0.8
     sorted_scan_template_entities = [
-        {"template_page_no": 1, "scan_page_no": 1, "meta": "meta_1"},
-        {"template_page_no": 2, "scan_page_no": 2, "meta": "meta_1"},
-        {"template_page_no": 3, "scan_page_no": 3, "meta": "meta_1"},
+        {"template_page_no": 1, "scan_page_no": 1, "meta": "meta_1", "distance": 95},
+        {"template_page_no": 2, "scan_page_no": 2, "meta": "meta_1", "distance": 90},
+        {"template_page_no": 3, "scan_page_no": 3, "meta": "meta_1", "distance": 80},
     ]
+    for candidate in sorted_scan_template_entities:
+        candidate.update(
+            meta_page_text="matching text", form_image_as_string="matching text"
+        )
     form_images = ["image1", "image2", "image3"]
 
     expected_matching_image_results = MatchingMetaToImages(
@@ -684,6 +715,47 @@ def test_get_matching_image_results(extraction_service, monkeypatch):
         matching_image_results.image_page_map
         == expected_matching_image_results.image_page_map
     )
+
+
+@pytest.mark.parametrize(
+    "distance, page_similarity, accepted",
+    [(0, 0.9, False), (57, 0.69, False), (57, 0.7, True)],
+)
+def test_get_matching_image_results_rejects_each_weak_page(
+    extraction_service, monkeypatch, caplog, distance, page_similarity, accepted
+):
+    monkeypatch.setattr(cv2, "imread", lambda path: path)
+    monkeypatch.setattr(
+        extraction_service,
+        "similarity_score",
+        lambda template, text: 0.9 if text == "good" else page_similarity,
+    )
+    candidates = [
+        {
+            "template_page_no": 1,
+            "scan_page_no": 1,
+            "meta": "meta_1",
+            "distance": 95,
+            "meta_page_text": "template",
+            "form_image_as_string": "good",
+        },
+        {
+            "template_page_no": 2,
+            "scan_page_no": 2,
+            "meta": "meta_1",
+            "distance": distance,
+            "meta_page_text": "template",
+            "form_image_as_string": "candidate",
+        },
+    ]
+    result = extraction_service.get_matching_image_results(
+        "meta_1", 0.9, candidates, ["good.jpg", "wrong.jpg"]
+    )
+    expected = {1: ["good.jpg"]}
+    if accepted:
+        expected[2] = ["wrong.jpg"]
+    assert result.image_page_map == expected
+    assert ("Rejecting weak OCR page match" in caplog.text) is not accepted
 
 
 # def test_extract_instructions_and_preferences(extraction_service, monkeypatch):
