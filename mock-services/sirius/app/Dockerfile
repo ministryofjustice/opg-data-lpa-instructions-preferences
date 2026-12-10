@@ -1,6 +1,6 @@
-FROM node:26.14.0-alpine3.23@sha256:b8c56f4bf34a261b6f580d6b0bc56cee3bd0271208a8457935d47d5778b411cc
+FROM node:26.15.0-alpine3.24@sha256:5ad993aa6dbdfde1ee44f2e9d3cfba127e9985815965d4269b7ade77b54a8392
 COPY sirius.yml run.sh /app/
-RUN apk add --no-cache busybox=1.37.0-r31 ca-certificates-bundle=20261020-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 ssl_client=1.37.0-r31 zlib=1.4-r0
+RUN apk add --no-cache busybox=1.37.0-r32 ca-certificates-bundle=20261020-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 ssl_client=1.37.0-r32 zlib=1.4-r0
 
 WORKDIR  /app
 
