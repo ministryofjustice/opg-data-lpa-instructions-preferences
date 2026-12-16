@@ -293,6 +293,8 @@ class FormPageOperator(BaseModel):
             dst_pts,
             method=cv2.RANSAC,
             ransacReprojThreshold=self.similarity_options.threshold,
+            maxIters=20000,
+            confidence=0.9999,
         )
 
         if matrix is None or mask is None or not np.isfinite(matrix).all():
