@@ -15,7 +15,7 @@ WORKDIR ${FUNCTION_DIR}
 
 # Install tesseract build dependencies, plus the toolchain to build awslambdaric from source (no Python 3.15 wheel)
 RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g passwd login.defs && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y libtesseract-dev libleptonica-dev build-essential cmake autoconf automake libtool libcurl4-openssl-dev unzip && \
     rm -rf /var/lib/apt/lists/*
 
@@ -44,7 +44,7 @@ RUN groupadd -g 999 python && \
     useradd -r -u 999 -g python python
 
 RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g passwd login.defs && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         libgl1 \
         poppler-utils \

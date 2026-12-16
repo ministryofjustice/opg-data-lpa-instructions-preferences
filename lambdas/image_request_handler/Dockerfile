@@ -15,7 +15,7 @@ WORKDIR ${FUNCTION_DIR}
 
 # awslambdaric has no wheel for Python 3.15, so it is built from source and needs a native toolchain
 RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g passwd login.defs && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y build-essential cmake autoconf automake libtool libcurl4-openssl-dev unzip && \
     rm -rf /var/lib/apt/lists/*
 
@@ -43,7 +43,7 @@ RUN groupadd -g 999 python && \
     useradd -r -u 999 -g python python
 
 RUN apt-get update && \
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --only-upgrade perl-base libexpat1 libpcre2-8-0 libsqlite3-0 gzip zlib1g passwd login.defs && \
     rm -rf /var/lib/apt/lists/*
 
 # Copy the runtime dependencies from the builder stage.
