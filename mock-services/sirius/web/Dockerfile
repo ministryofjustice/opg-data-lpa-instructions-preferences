@@ -1,4 +1,4 @@
-FROM nginx:alpine3.24-slim@sha256:a97e53d8e908053968e414bc3ab19760710ece8bd5a509a93ba522ad22c6d81e
+FROM nginx:alpine3.24-slim@sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
 
 RUN apk add --no-cache ca-certificates-bundle=20261020-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0 zlib=1.4-r0
 
