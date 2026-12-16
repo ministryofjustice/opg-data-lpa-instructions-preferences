@@ -5,6 +5,7 @@ from app.utility.custom_logging import custom_logger
 
 logger = custom_logger("path_selection_service")
 
+CHECKBOX_INK_MAX_GREY = 100
 
 class PathSelectionService:
     def __init__(self, folder_name):
@@ -387,6 +388,10 @@ class PathSelectionService:
             border_size : img_height - border_size,
             border_size : img_width - border_size,
         ] = 255
+
+        # Otsu always splits a faint, noisy scan into "ink" and "background", so only
+        # count pixels that are actually dark as ink.
+        im_bw_inverted[img >= CHECKBOX_INK_MAX_GREY] = 0
 
         # Apply the mask to the image
         im_bw_inverted = cv2.bitwise_and(im_bw_inverted, im_bw_inverted, mask=mask)
