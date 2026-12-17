@@ -7,7 +7,7 @@ awslocal s3 mb s3://opg-backoffice-datastore-local
 
 for lpafile in /tmp/*.{pdf,tiff}
 do
-    awslocal s3 cp $lpafile s3://opg-backoffice-datastore-local/$(basename $lpafile)
+    awslocal s3 cp "$lpafile" "s3://opg-backoffice-datastore-local/$(basename "$lpafile")"
 done
 
 echo "Creating Lambda Function"

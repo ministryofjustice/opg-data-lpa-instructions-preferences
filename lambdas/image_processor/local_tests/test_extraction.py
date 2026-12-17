@@ -172,6 +172,21 @@ CASES = [
     ),
     pytest.param(
         ExtractionCase(
+            "LP1F REDACTED 6898.pdf",
+            "LP1F",
+            "lp1f",
+            {
+                "instructions": ((335, 1435), "discretionary investment management"),
+                "preferences": ((335, 1435), ""),
+            },
+            continuation_meta="lpc_as_part_of_scan",
+            continuation_count=1,
+            identification="OCR",
+        ),
+        id="inline-continuation-not-instructions-or-preferences",
+    ),
+    pytest.param(
+        ExtractionCase(
             "LP1F-Scan-black-instructions.pdf",
             "LP1F",
             "lp1f",

@@ -349,6 +349,10 @@ def test_detect_marked_checkbox(path_selection_service):
         path_selection_service.detect_marked_checkbox(unmarked_checkbox_path) is False
     )
 
+    # Faint scan noise on an unticked checkbox is not a tick
+    noisy_checkbox_path = "/function/tests/checkbox_images/checkbox_faint_scan_noise.jpg"
+    assert path_selection_service.detect_marked_checkbox(noisy_checkbox_path) is False
+
 
 def test_check_continuation_sheets_match_expected(path_selection_service):
     continuation_sheets = {
