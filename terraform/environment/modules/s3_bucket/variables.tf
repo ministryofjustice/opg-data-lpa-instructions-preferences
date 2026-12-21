@@ -44,7 +44,7 @@ variable "kms_key_id" {
 }
 
 variable "enable_lifecycle" {
-  description = "Set to true to delete items in the bucket after 6 months."
+  description = "Set to true to delete items in the bucket after the configured number of days."
   default     = false
   type        = bool
 }

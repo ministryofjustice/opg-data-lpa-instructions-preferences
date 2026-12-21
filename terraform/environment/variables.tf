@@ -6,7 +6,7 @@ locals {
   api_name           = "image-request-handler"
   target_environment = contains(keys(var.environment_mapping), local.environment) ? var.environment_mapping[local.environment] : var.environment_mapping.default
 
-  expiration_days            = 365
+  expiration_days            = 90
   noncurrent_expiration_days = 30
 
   ual_api_task_env = local.account.name == "development" ? "demo" : local.account.name
